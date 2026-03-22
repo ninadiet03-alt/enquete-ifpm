@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Enquête Santé — IFPM Chlef</title>
+<style>
+/* ── RESET & BASE ── */
+*{margin:0;padding:0;box-sizing:border-box}
+html{background:#0f1414;color:#dfe3e3;font-size:16px}
+html[lang="ar"]{direction:rtl}
+html[lang="fr"]{direction:ltr}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#0f1414;min-height:100vh;padding-bottom:80px}
+
+/* ── LANGUAGE TOGGLE ── */
+html[lang="ar"] .fr-only{display:none!important}
+html[lang="fr"] .ar-only{display:none!important}
+
+/* ── HEADER & PROGRESS ── */
+.header{position:fixed;top:0;left:0;right:0;z-index:50;
+  background:rgba(23,28,28,0.88);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(61,73,70,0.2);height:56px;
+  display:flex;align-items:center;justify-content:space-between;padding:0 20px}
+.hbrand{display:flex;align-items:center;gap:10px}
+.hlogo{width:36px;height:36px;background:#66d9cc;border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:#0f1414;font-weight:900;font-size:0.7rem;text-align:center}
+.htitle{font-weight:600;font-size:0.9rem}
+.htitle span{display:block;font-size:0.7rem;color:#66d9cc;opacity:0.8}
+.ltoggle{background:#262b2b;border:1px solid #3d4946;color:#66d9cc;padding:6px 12px;border-radius:6px;cursor:pointer;font-weight:600;font-size:0.8rem}
+.pbar-wrap{position:fixed;top:56px;left:0;right:0;height:3px;background:#1a1e1e;z-index:49}
+.pbar-fill{height:100%;background:#66d9cc;width:0%;transition:width 0.4s ease;box-shadow:0 0 8px #66d9cc}
+
+/* ── LAYOUT ── */
+.container{max-width:640px;margin:80px auto 20px;padding:0 16px}
+.section{display:none;animation:fIn 0.4s ease forwards}
+.section.active{display:block}
+@keyframes fIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.card{background:#262b2b;border-radius:16px;padding:24px;margin-bottom:20px;border:1px solid rgba(255,255,255,0.03)}
+.q-head{margin-bottom:20px}
+.q-title{font-size:1.05rem;font-weight:600;line-height:1.5;color:#fff}
+.q-title.req::after{content:" *";color:#ff5f5f;margin:0 4px}
+
+/* ── INPUTS ── */
+.opt-grid{display:grid;gap:10px}
+.grid-2{grid-template-columns:1fr 1fr}
+.opt-box{background:#1a1e1e;border:2px solid transparent;border-radius:12px;padding:16px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:0.2s}
+.opt-box:hover{background:#202525}
+.opt-box.selected{border-color:#66d9cc;background:rgba(102,217,204,0.06)}
+input[type="radio"],input[type="checkbox"]{display:none}
+.dot{width:18px;height:18px;border:2px solid #4a5555;border-radius:50%;position:relative}
+.selected .dot{border-color:#66d9cc}
+.selected .dot::after{content:"";position:absolute;inset:3px;background:#66d9cc;border-radius:50%}
+.pill-grid{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:#1a1e1e;border:1px solid #3d4946;padding:10px 18px;border-radius:20px;cursor:pointer;font-size:0.9rem;transition:0.2s}
+.pill.selected{background:#66d9cc;color:#0f1414;border-color:#66d9cc;font-weight:bold}
+.bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.b-item{background:#1a1e1e;padding:16px;border-radius:14px;text-align:center;border:2px solid transparent;cursor:pointer}
+.b-item.selected{border-color:#66d9cc;background:rgba(102,217,204,0.06)}
+.b-emoji{display:block;font-size:1.6rem;margin-bottom:4px}
+
+/* ── FOOTER NAV ── */
+.nav{position:fixed;bottom:0;left:0;right:0;background:#262b2b;border-top:1px solid #3d4946;padding:14px 20px;display:flex;justify-content:center;gap:12px;z-index:100}
+.btn{padding:12px 28px;border-radius:10px;font-weight:700;cursor:pointer;border:none;min-width:110px;transition:0.2s}
+.btn-p{background:#3d4444;color:#fff}
+.btn-n{background:#66d9cc;color:#0f1414}
+.btn:disabled{opacity:0.3;cursor:not-allowed}
+
+/* ── CHARTS ── */
+.ch-item{margin-bottom:16px}
+.ch-lbl{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:6px}
+.ch-bar-bg{height:10px;background:#1a1e1e;border-radius:5px;overflow:hidden}
+.ch-bar-fill{height:100%;background:#66d9cc;width:0%;transition:width 1s ease-out}
+
+/* ── OVERLAY ── */
+#setup-ov{position:fixed;inset:0;background:#0f1414;z-index:200;display:flex;align-items:center;justify-content:center;padding:20px}
+.setup-card{background:#262b2b;padding:30px;border-radius:20px;max-width:480px;width:100%;border:1px solid #3d4946}
+.setup-input{width:100%;padding:14px;background:#1a1e1e;border:1px solid #3d4946;border-radius:10px;color:#fff;margin:15px 0}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="hbrand">
+    <div class="hlogo">IFPM<br/>CHLEF</div>
+    <div class="htitle">
+      <span class="ar-only">المعهد الوطني للتكوين العالي لشبه الطبي</span>
+      <span class="fr-only">IFPM Chlef 2</span>
+      <p class="ar-only">قسم التغذية</p>
+      <p class="fr-only">Département Diététique</p>
+    </div>
+  </div>
+  <button class="ltoggle" onclick="toggleL()">FR / عربي</button>
+</header>
+
+<div class="pbar-wrap"><div class="pbar-fill" id="pbar"></div></div>
+
+<div class="container">
+  <form id="survey-form">
+    <div id="survey-content"></div>
+  </form>
+
+  <div id="thanks" class="section" style="text-align:center">
+    <div class="card">
+      <h2 class="ar-only" style="color:#66d9cc">شكراً لكم!</h2>
+      <h2 class="fr-only" style="color:#66d9cc">Merci !</h2>
+      <p class="ar-only">تم تسجيل ردودكم بنجاح.</p>
+      <p class="fr-only">Vos réponses ont été enregistrées.</p>
+      <button class="btn btn-n" style="margin-top:20px" onclick="showDash()">
+        <span class="ar-only">عرض النتائج</span><span class="fr-only">Voir les résultats</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="dash" class="section">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px">
+      <h2 class="ar-only">النتائج الحالية</h2><h2 class="fr-only">Résultats actuels</h2>
+      <button class="ltoggle" onclick="loadData()">🔄</button>
+    </div>
+    <div id="dash-content"></div>
+  </div>
+</div>
+
+<div class="nav" id="fnav">
+  <button class="btn btn-p" id="b-prev" onclick="navS(-1)">
+    <span class="ar-only">السابق</span><span class="fr-only">Précédent</span>
+  </button>
+  <button class="btn btn-n" id="b-next" onclick="navS(1)">
+    <span class="ar-only">التالي</span><span class="fr-only">Suivant</span>
+  </button>
+</div>
+
+<div id="setup-ov" style="display:none">
+  <div class="setup-card">
+    <h3 class="ar-only">إعداد قاعدة البيانات</h3><h3 class="fr-only">Configuration Backend</h3>
+    <input type="text" id="s-url" class="setup-input" placeholder="Paste Google Web App URL /exec"/>
+    <button class="btn btn-n" style="width:100%" onclick="saveS()">OK</button>
+    <button class="btn btn-p" style="width:100%;margin-top:10px" onclick="skipS()">Demo Mode</button>
+  </div>
+</div>
+
+<script>
+let curS = 0;
+let sUrl = localStorage.getItem('gas_url');
+let resData = [];
+let demo = false;
+
+const qData = [
+  // Section 1
+  {id:"q1",s:0,r:true,t:"cards",fa:"الجنس",ff:"Genre",o:[{v:"M",a:"ذكر",f:"Masculin"},{v:"F",a:"أنثى",f:"Féminin"}]},
+  {id:"q2",s:0,r:true,t:"pills",fa:"العمر",ff:"Âge",o:[{v:"lt20",a:"< 20",f:"< 20"},{v:"20-25",a:"20-25",f:"20-25"},{v:"gt25",a:"> 25",f:"> 25"}]},
+  {id:"q3",s:0,r:true,t:"cards",fa:"التخصص",ff:"Filière",o:[{v:"sante",a:"علوم الصحة",f:"Santé"},{v:"exactes",a:"علوم دقيقة",f:"Sciences Exactes"},{v:"humaines",a:"إنسانية",f:"Sciences Humaines"},{v:"eco",a:"اقتصاد",f:"Économie"},{v:"autre",a:"أخرى",f:"Autre"}]},
+  {id:"q4",s:0,r:true,t:"pills",fa:"المستوى",ff:"Niveau",o:[{v:"L1",a:"أولى",f:"L1"},{v:"L2",a:"ثانية",f:"L2"},{v:"L3",a:"ثالثة",f:"L3"},{v:"Master",a:"ماستر/دكتوراه",f:"Master/Doctorat"}]},
+  // Section 2
+  {id:"q5",s:1,r:true,t:"cards",fa:"هل تستهلك مشروبات الطاقة؟",ff:"Consommez-vous des boissons énergisantes ?",o:[{v:"Toujours",a:"دائماً 🔥",f:"Toujours"},{v:"Souvent",a:"غالباً ✅",f:"Souvent"},{v:"Parfois",a:"أحياناً 🔄",f:"Parfois"},{v:"Jamais",a:"أبداً ❌",f:"Jamais"}]},
+  {id:"q6",s:1,r:true,t:"cards",fa:"وتيرة الاستهلاك",ff:"Fréquence",o:[{v:"Plusieurs",a:"يومياً",f:"Quotidien"},{v:"Regulier",a:"بانتظام",f:"Régulier"},{v:"Occasionnel",a:"أحياناً",f:"Occasionnel"},{v:"Rare",a:"نادراً",f:"Rare"}]},
+  {id:"q7",s:1,r:true,t:"pills",fa:"كم علبة في اليوم؟",ff:"Combien par jour ?",o:[{v:"1",a:"1 🥤",f:"1"},{v:"2",a:"2 🥤🥤",f:"2"},{v:"3+",a:"3+ 🥤🥤🥤",f:"3+"}]},
+  {id:"q8",s:1,r:false,t:"bento",m:true,fa:"في أي حالات تستهلكها؟",ff:"Situations de consommation ?",o:[{v:"rev",a:"مراجعة",f:"Révision",e:"📖"},{v:"sport",a:"رياضة",f:"Sport",e:"🏋️"},{v:"soiree",a:"سهر",f:"Soirée",e:"🎉"},{v:"fatigue",a:"تعب",f:"Fatigue",e:"😴"},{v:"gout",a:"ذوق",f:"Goût",e:"😋"}]},
+  // Section 3
+  {id:"q9",s:2,r:true,t:"cards",g:2,fa:"المكون النشط الرئيسي؟",ff:"Principal ingrédient actif ?",o:[{v:"sucre",a:"سكر",f:"Sucre"},{v:"cafeine",a:"كافيين",f:"Caféine"},{v:"vit",a:"فيتامين",f:"Vitamines"},{v:"taurine",a:"تورين",f:"Taurine"}]},
+  {id:"q10",s:2,r:true,t:"cards",fa:"كمية الكافيين (250 مل) مقارنة بالقهوة؟",ff:"Teneur caféine vs café ?",o:[{v:"moins",a:"أقل",f:"Moins"},{v:"equiv",a:"متساوي",f:"Équivalent"},{v:"plus",a:"أكثر بكثير",f:"Bien plus"}]},
+  {id:"q11",s:2,r:true,t:"pills",fa:"هل هي مثل المشروبات الرياضية؟",ff:"Comme les boissons sportives ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q12",s:2,r:true,t:"pills",fa:"هل بحثت عن مخاطرها؟",ff:"Avez-vous cherché les risques ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q13",s:2,r:false,t:"bento",m:true,fa:"المخاطر التي تعرفها؟",ff:"Risques connus ?",o:[{v:"cardio",a:"قلب",f:"Cardio",e:"❤️"},{v:"sommeil",a:"نوم",f:"Sommeil",e:"😴"},{v:"poids",a:"وزن",f:"Poids",e:"⚖️"},{v:"tete",a:"صداع",f:"Maux de tête",e:"🤕"}]},
+  {id:"q14",s:2,r:true,t:"pills",fa:"هل تتوقف إذا كان هناك خطر؟",ff:"Arrêteriez-vous si risque ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  // Section 4
+  {id:"q15",s:3,r:true,t:"pills",fa:"أقل خطراً من القهوة؟",ff:"Moins dangereux que café ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q16",s:3,r:true,t:"cards",fa:"ضرورية للتركيز؟",ff:"Essentiel pour concentrer ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q17",s:3,r:true,t:"pills",fa:"آثارها تبرر المخاطر؟",ff:"Effets justifient risques ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q18",s:3,r:true,t:"pills",fa:"تحتاجها في الامتحانات؟",ff:"Besoin lors des examens ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q19",s:3,r:true,t:"pills",fa:"لا يمكنك الدراسة بدونها؟",ff:"Impossible d'étudier sans ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  // Section 5
+  {id:"q20",s:4,r:true,t:"pills",fa:"مشروب عادي مثل الصودا؟",ff:"Boisson ordinaire (soda) ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q21",s:4,r:true,t:"pills",fa:"تأثير الإعلانات؟",ff:"Influence publicité ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q22",s:4,r:true,t:"pills",fa:"تأثير الزملاء؟",ff:"Influence entourage ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q23",s:4,r:true,t:"pills",fa:"تأثير التصميم؟",ff:"Influence design ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q24",s:4,r:true,t:"pills",fa:"ظاهرة عصرية؟",ff:"Effet de mode ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]},
+  {id:"q25",s:4,r:true,t:"pills",fa:"السعر عائق؟",ff:"Le prix est un frein ?",o:[{v:"Oui",a:"نعم",f:"Oui"},{v:"Non",a:"لا",f:"Non"}]}
+];
+
+function toggleL(){const h=document.documentElement; const isA=h.lang==='ar'; h.lang=isA?'fr':'ar'; h.dir=isA?'ltr':'rtl';}
+
+function build(){
+  let h='';
+  for(let i=0;i<5;i++){
+    h+=`<div class="section" id="s-${i}">`;
+    qData.filter(q=>q.s===i).forEach(q=>{
+      h+=`<div class="card" id="c-${q.id}"><div class="q-head"><div class="q-title ${q.r?'req':''}"><span class="ar-only">${q.fa}</span><span class="fr-only">${q.ff}</span></div></div>`;
+      h+=`<div class="${q.t==='bento'?'bento':'opt-grid'} ${q.g?'grid-2':''}">`;
+      q.o.forEach(o=>{
+        const type=q.m?'checkbox':'radio';
+        const cls=q.t==='pills'?'pill':(q.t==='bento'?'b-item':'opt-box');
+        h+=`<label class="${cls}" data-qid="${q.id}"><input type="${type}" name="${q.id}" value="${o.v}" onchange="upUI(this)">${(q.t==='cards'||q.t==='scale')?'<div class="dot"></div>':''} ${o.e?`<span class="b-emoji">${o.e}</span>`:''}<span><span class="ar-only">${o.a}</span><span class="fr-only">${o.f}</span></span></label>`;
+      });
+      h+=`</div></div>`;
+    });
+    h+=`</div>`;
+  }
+  document.getElementById('survey-content').innerHTML=h;
+}
+
+function upUI(el){
+  const q=qData.find(x=>x.id===el.name);
+  if(!q.m) document.querySelectorAll(`[data-qid="${el.name}"]`).forEach(l=>l.classList.remove('selected'));
+  el.parentElement.classList.toggle('selected',el.checked);
+  const ans=qData.filter(q=>document.querySelector(`input[name="${q.id}"]:checked`)).length;
+  document.getElementById('pbar').style.width=(ans/qData.length*100)+'%';
+}
+
+function navS(d){
+  if(d===1){
+    const mis=qData.filter(q=>q.s===curS&&q.r&&!document.querySelector(`input[name="${q.id}"]:checked`));
+    if(mis.length){mis.forEach(q=>document.getElementById(`c-${q.id}`).style.borderColor='#ff5f5f');return;}
+  }
+  curS+=d;
+  if(curS>4) fin(); else showS(curS);
+}
+
+function showS(n){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(`s-${n}`).classList.add('active');
+  document.getElementById('b-prev').style.visibility=n===0?'hidden':'visible';
+  window.scrollTo(0,0);
+}
+
+function fin(){
+  const fd=new FormData(document.getElementById('survey-form'));
+  const data={ts:new Date().toISOString()};
+  qData.forEach(q=>data[q.id]=fd.getAll(q.id).join(', '));
+  document.getElementById('survey-form').style.display='none';
+  document.getElementById('fnav').style.display='none';
+  document.getElementById('thanks').classList.add('active');
+  if(!demo) fetch(sUrl,{method:'POST',mode:'no-cors',body:JSON.stringify(data)});
+}
+
+function showDash(){
+  document.getElementById('thanks').style.display='none';
+  document.getElementById('dash').classList.add('active');
+  loadData();
+}
+
+function loadData(){
+  if(demo){
+    resData=Array.from({length:30},()=>qData.map(q=>q.o[Math.floor(Math.random()*q.o.length)].v));
+    renderDash();
+  }else{
+    fetch(sUrl).then(r=>r.json()).then(d=>{resData=d.slice(1);renderDash();});
+  }
+}
+
+function renderDash(){
+  let h='';
+  qData.forEach((q,idx)=>{
+    h+=`<div class="card"><div class="q-title"><span class="ar-only">${q.fa}</span><span class="fr-only">${q.ff}</span></div>`;
+    q.o.forEach(o=>{
+      const c=resData.filter(r=>r[idx+1]&&r[idx+1].includes(o.v)).length;
+      const p=Math.round(c/(resData.length||1)*100);
+      h+=`<div class="ch-item"><div class="ch-lbl"><span><span class="ar-only">${o.a}</span><span class="fr-only">${o.f}</span></span><span>${p}%</span></div><div class="ch-bar-bg"><div class="ch-bar-fill" style="width:${p}%"></div></div></div>`;
+    });
+    h+=`</div>`;
+  });
+  document.getElementById('dash-content').innerHTML=h;
+}
+
+function saveS(){const v=document.getElementById('s-url').value; if(v.includes('/exec')){localStorage.setItem('gas_url',v);sUrl=v;document.getElementById('setup-ov').style.display='none';}}
+function skipS(){demo=true;document.getElementById('setup-ov').style.display='none';}
+
+if(!sUrl) document.getElementById('setup-ov').style.display='flex';
+build(); showS(0);
+</script>
+</body>
+</html>
